@@ -1,0 +1,5 @@
+# Inventario y archivos de trabajo que no forman parte del sitio público.
+/productos.xlsx
+/~$productos.xlsx
+/data/source/
+/catalogo/productos.csv

@@ -35,9 +35,21 @@ const products = window.AMUI_PRODUCTS;
         const searchableText = `${product.name} ${product.description}`.toLocaleLowerCase("es-AR");
         return (!searchTerm || searchableText.includes(searchTerm))
           && (!category || product.category === category);
-      }).sort((first, second) =>
-        categoryOrder.indexOf(first.category) - categoryOrder.indexOf(second.category)
-        || first.id - second.id);
+      }).sort((first, second) => {
+        const categoryDifference =
+          categoryOrder.indexOf(first.category) - categoryOrder.indexOf(second.category);
+        if (categoryDifference !== 0) return categoryDifference;
+
+        const shouldSortByPrice = first.category === "Budines" || first.category === "Galletitas";
+        if (shouldSortByPrice) {
+          const firstPrice = Number.isFinite(first.price) ? first.price : Infinity;
+          const secondPrice = Number.isFinite(second.price) ? second.price : Infinity;
+          const priceDifference = firstPrice - secondPrice;
+          if (priceDifference !== 0) return priceDifference;
+        }
+
+        return first.id - second.id;
+      });
 
       emptyState.hidden = matchingProducts.length > 0 || !searchTerm;
       productGrid.hidden = matchingProducts.length === 0;

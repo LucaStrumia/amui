@@ -1,0 +1,29 @@
+[1mdiff --git a/assets/js/app.js b/assets/js/app.js[m
+[1mindex d56cd57..bf9ab33 100644[m
+[1m--- a/assets/js/app.js[m
+[1m+++ b/assets/js/app.js[m
+[36m@@ -35,9 +35,21 @@[m [mconst products = window.AMUI_PRODUCTS;[m
+         const searchableText = `${product.name} ${product.description}`.toLocaleLowerCase("es-AR");[m
+         return (!searchTerm || searchableText.includes(searchTerm))[m
+           && (!category || product.category === category);[m
+[31m-      }).sort((first, second) =>[m
+[31m-        categoryOrder.indexOf(first.category) - categoryOrder.indexOf(second.category)[m
+[31m-        || first.id - second.id);[m
+[32m+[m[32m      }).sort((first, second) => {[m
+[32m+[m[32m        const categoryDifference =[m
+[32m+[m[32m          categoryOrder.indexOf(first.category) - categoryOrder.indexOf(second.category);[m
+[32m+[m[32m        if (categoryDifference !== 0) return categoryDifference;[m
+[32m+[m
+[32m+[m[32m        const shouldSortByPrice = first.category === "Budines" || first.category === "Galletitas";[m
+[32m+[m[32m        if (shouldSortByPrice) {[m
+[32m+[m[32m          const firstPrice = Number.isFinite(first.price) ? first.price : Infinity;[m
+[32m+[m[32m          const secondPrice = Number.isFinite(second.price) ? second.price : Infinity;[m
+[32m+[m[32m          const priceDifference = firstPrice - secondPrice;[m
+[32m+[m[32m          if (priceDifference !== 0) return priceDifference;[m
+[32m+[m[32m        }[m
+[32m+[m
+[32m+[m[32m        return first.id - second.id;[m
+[32m+[m[32m      });[m
+ [m
+       emptyState.hidden = matchingProducts.length > 0 || !searchTerm;[m
+       productGrid.hidden = matchingProducts.length === 0;[m

@@ -4,13 +4,13 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="theme-color" content="#f6f4ec">
-  <meta name="description" content="Budines, galletitas, pastas y productos artesanales dulces y salados en Río Cuarto. Consultá disponibilidad y pedí por WhatsApp a AMUI.">
-  <meta property="og:title" content="Pastelería artesanal en Río Cuarto | AMUI">
-  <meta property="og:description" content="Budines, galletitas, pastas y preparaciones caseras dulces y saladas en Río Cuarto. Pedidos por WhatsApp.">
+  <meta name="description" content="Descubrí las propuestas navideñas de AMUI en Río Cuarto: cajas navideñas, pan dulce artesanal, bombones y arbolitos de chocolate. Consultá y reservá tus pedidos.">
+  <meta property="og:title" content="Navidad 2026 | Cajas Navideñas y Pastelería Artesanal en Río Cuarto | AMUI">
+  <meta property="og:description" content="Cajas navideñas, pan dulce artesanal, bombones y arbolitos de chocolate de AMUI en Río Cuarto. Consultá y reservá tus pedidos por WhatsApp.">
   <meta property="og:type" content="website">
   <meta property="og:site_name" content="AMUI">
   <meta property="og:locale" content="es_AR">
-  <title>Pastelería artesanal en Río Cuarto | AMUI</title>
+  <title>Navidad 2026 | Cajas Navideñas y Pastelería Artesanal en Río Cuarto | AMUI</title>
   <link rel="icon" type="image/jpeg" href="assets/images/brand/WhatsApp%20Image%202026-12-06%20at%2010.51.11.jpeg">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -29,6 +29,10 @@
   </script>
 </head>
 <body>
+  <a class="campaign-ribbon" id="campaign-ribbon" href="#especial-navidad" hidden>
+    <span id="campaign-ribbon-message">¡Ya podés reservar tus pedidos navideños!</span>
+    <span class="campaign-ribbon-link">Ver Especial Navidad <span aria-hidden="true">↗</span></span>
+  </a>
   <header class="topbar">
     <nav class="nav wrap" aria-label="Navegación principal">
       <a class="brand" href="#inicio" aria-label="AMUI, ir al inicio">
@@ -36,6 +40,7 @@
         <span class="brand-word">AMUI<small>PRODUCTOS ARTESANALES</small></span>
       </a>
       <div class="nav-links">
+        <a class="campaign-nav-link" id="campaign-nav-link" href="#especial-navidad" hidden>Especial Navidad</a>
         <a href="#quien-soy">Quién soy</a>
         <a href="#catalogo">Productos</a>
         <a href="#pedido">Cómo pedir</a>
@@ -47,12 +52,44 @@
   </header>
 
   <main>
+    <section class="campaign-hero" id="campaign-hero" aria-labelledby="campaign-title" hidden>
+      <div class="campaign-hero-inner wrap">
+        <div class="campaign-hero-copy">
+          <p class="eyebrow" id="campaign-eyebrow">Edición especial · Navidad 2026</p>
+          <h1 id="campaign-title">Esta Navidad, regalá dulzura.</h1>
+          <p class="campaign-hero-subtitle" id="campaign-subtitle">Descubrí nuestras propuestas navideñas artesanales, ideales para regalar, compartir y disfrutar en familia.</p>
+          <div class="campaign-hero-actions">
+            <a class="button" href="#especial-navidad">Ver especial Navidad</a>
+          </div>
+        </div>
+        <div class="campaign-hero-photo">
+          <img src="assets/images/products/bombones-surtidos.jpeg" alt="Bombones artesanales de chocolate blanco y con leche de AMUI" fetchpriority="high">
+        </div>
+        <span class="campaign-sparkle campaign-sparkle-one" aria-hidden="true">✦</span>
+        <span class="campaign-sparkle campaign-sparkle-two" aria-hidden="true">✧</span>
+      </div>
+    </section>
+
+    <section class="section campaign-showcase" id="especial-navidad" aria-labelledby="campaign-showcase-title" hidden>
+      <div class="wrap">
+        <div class="section-heading">
+          <div><p class="eyebrow" id="campaign-showcase-eyebrow">Regalos de Navidad 2026</p><h2 id="campaign-showcase-title">Los sabores de esta Navidad</h2></div>
+        </div>
+        <p class="campaign-deadline" id="campaign-deadline" hidden></p>
+        <div class="product-grid campaign-product-grid" id="campaign-products"></div>
+      </div>
+    </section>
+
     <section class="section" id="quien-soy" aria-labelledby="story-title">
       <div class="story wrap" id="inicio">
         <div class="story-copy">
           <p class="eyebrow">Quién soy</p>
           <h2 id="story-title">La persona detrás de cada preparación.</h2>
           <p>¡Hola! Bienvenidos a AMUI. Soy Pame, la persona detrás de este emprendimiento. Estoy en Río Cuarto y también llego con mis pedidos a localidades cercanas.</p>
+          <div class="story-actions">
+            <a class="button" href="#catalogo">Ver productos</a>
+            <a class="button button-light" href="#pedido">Cómo pedir</a>
+          </div>
           <p>En AMUI elaboro productos artesanales con ingredientes seleccionados, dedicación y el cuidado especial de lo hecho en casa.</p>
           <p>Cada pedido es único y lo preparo pensando en ese momento que vas a compartir: en familia, con amigos, en la oficina o en una reunión. Mi intención es que disfrutes en tu mesa sabores simples, ricos y hechos con mucho cariño.</p>
           <p>Animate a hacer tu pedido y dejame acompañar tus momentos con algo rico. Los espero para compartir y hacer crecer juntos este hermoso espacio.<br>Pame de AMUI 🤍</p>
@@ -77,6 +114,13 @@
         </div>
       </div>
     </section>
+
+    <aside class="delivery-note" aria-label="Información de cobertura y entrega">
+      <div class="delivery-note-inner wrap">
+        <p><strong>En Río Cuarto y también recibo pedidos de localidades cercanas.</strong> Consultá por WhatsApp la cobertura y cómo coordinar la entrega.</p>
+        <a class="button" href="https://wa.me/5493585041181?text=Hola%20AMUI%2C%20quer%C3%ADa%20consultar%20por%20un%20pedido." target="_blank" rel="noopener noreferrer">Consultar por WhatsApp</a>
+      </div>
+    </aside>
 
     <!-- Sección temporalmente oculta; se conserva para reutilizarla.
     <section class="hero" id="inicio">
@@ -126,6 +170,7 @@
             <option value="Pastas caseras">Pastas caseras</option>
             <option value="Pastelería">Pastelería</option>
             <option value="Picadas">Picadas</option>
+            <option value="Especial Navidad" id="christmas-category" hidden>Especial Navidad</option>
             <option value="Tartas y tortas">Tartas y tortas</option>
           </select>
         </div>
@@ -147,7 +192,7 @@
             <li>Explorá el catálogo o buscá el producto que querés.</li>
             <li>Elegí las opciones disponibles y presioná <strong>Agregar al carrito</strong>. Podés sumar varios productos y ajustar las cantidades desde el carrito.</li>
             <li>Abrí el carrito, revisá tu pedido y elegí la fecha. La página permite seleccionar fechas con al menos 4 días de anticipación.</li>
-            <li>Presioná <strong>Enviar pedido por WhatsApp</strong> para compartirlo con AMUI y confirmar disponibilidad y detalles.</li>
+            <li>Agregá tus observaciones y presioná <strong>Enviar pedido por WhatsApp</strong> para compartir el pedido y coordinar la modalidad de retiro o entrega.</li>
           </ol>
           <p class="order-payment"><strong>Medios de pago:</strong> Efectivo o transferencia. AMUI te comparte los datos para pagar por transferencia al confirmar el pedido.</p>
           <p class="order-reminder"><strong>¡Recordá!</strong> Todos nuestros productos pueden ser frizados y consumidos en cualquier ocasión. En la heladera duran entre 5 y 7 días.</p>
@@ -159,6 +204,13 @@
           </a>
           <a class="button button-light" href="https://www.instagram.com/amui_ok/" target="_blank" rel="noopener noreferrer">Instagram <span aria-hidden="true">↗</span></a>
         </div>
+      </div>
+    </section>
+
+    <section class="section campaign-instagram" id="vivir-navidad" aria-label="Fotografías navideñas de AMUI" hidden>
+      <div class="wrap">
+        <div class="campaign-instagram-grid" id="campaign-instagram-photos"></div>
+        <a class="button button-light" href="https://www.instagram.com/amui_ok/" target="_blank" rel="noopener noreferrer">Visitá nuestro Instagram <span aria-hidden="true">↗</span></a>
       </div>
     </section>
 
@@ -209,16 +261,20 @@
       </div>
       <p class="cart-empty" id="cart-empty">Todavía no agregaste productos.</p>
       <div class="cart-items" id="cart-items"></div>
+      <p class="cart-total" id="cart-total" hidden></p>
       <div class="cart-date-field" id="cart-date-field">
         <label for="order-date">¿Para qué día necesitás tu pedido?</label>
         <input class="field" id="order-date" type="date" required aria-describedby="order-date-hint">
         <p id="order-date-hint"></p>
+        <label for="order-observations">Observaciones o modalidad de retiro/entrega</label>
+        <textarea class="field order-observations" id="order-observations" rows="3" placeholder="Dejanos cualquier detalle para coordinar tu pedido."></textarea>
       </div>
       <a class="button button-red cart-whatsapp" id="cart-whatsapp" href="" target="_blank" rel="noopener noreferrer" hidden>Enviar pedido por WhatsApp</a>
     </div>
   </dialog>
 
   <script src="assets/js/products.js" defer></script>
+  <script src="assets/js/campaign.js" defer></script>
   <script src="assets/js/app.js" defer></script>
 </body>
 </html>

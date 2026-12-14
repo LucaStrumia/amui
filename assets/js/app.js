@@ -1,6 +1,8 @@
 const products = window.AMUI_PRODUCTS;
     if (!Array.isArray(products)) throw new Error("No se pudo cargar el catálogo de productos AMUI.");
+    const campaign = window.AMUI_CAMPAIGN;
     const productGrid = document.querySelector("#product-grid");
+    const campaignProductGrid = document.querySelector("#campaign-products");
     const emptyState = document.querySelector("#catalog-empty");
     const productModal = document.querySelector("#product-modal");
     const searchInput = document.querySelector("#search");
@@ -13,6 +15,9 @@ const products = window.AMUI_PRODUCTS;
     const cart = new Map();
     let modalProduct = null;
     let modalVariantIndex = null;
+    let catalogBombonPhotoTimer = null;
+    let showcaseBombonPhotoTimer = null;
+    const photoChangeIds = new WeakMap();
 
     function formatLocalDate(date) {
       return [
@@ -22,17 +27,125 @@ const products = window.AMUI_PRODUCTS;
       ].join("-");
     }
 
+    function transitionProductPhoto(image, src, alt) {
+      const changeId = (photoChangeIds.get(image) ?? 0) + 1;
+      photoChangeIds.set(image, changeId);
+      if (image.getAttribute("src") === src || window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
+        image.src = src;
+        image.alt = alt;
+        image.classList.remove("is-transitioning");
+        return;
+      }
+
+      const nextImage = new Image();
+      nextImage.onload = () => {
+        if (photoChangeIds.get(image) !== changeId) return;
+        image.classList.add("is-transitioning");
+        window.setTimeout(() => {
+          if (photoChangeIds.get(image) !== changeId) return;
+          image.src = src;
+          image.alt = alt;
+          window.requestAnimationFrame(() => image.classList.remove("is-transitioning"));
+        }, 180);
+      };
+      nextImage.onerror = () => {
+        if (photoChangeIds.get(image) !== changeId) return;
+        image.src = src;
+        image.alt = alt;
+        image.classList.remove("is-transitioning");
+      };
+      nextImage.src = src;
+    }
+
+    const campaignToday = formatLocalDate(new Date());
+    const campaignActive = Boolean(
+      campaign?.enabled
+      && campaignToday >= campaign.startsAt
+      && campaignToday <= campaign.endsAt
+    );
+    const campaignReservationOpen = Boolean(
+      campaignActive
+      && (!campaign.reservationDeadline || campaignToday <= campaign.reservationDeadline)
+    );
+    const metaDescription = document.querySelector('meta[name="description"]');
+    const openGraphTitle = document.querySelector('meta[property="og:title"]');
+    const openGraphDescription = document.querySelector('meta[property="og:description"]');
+    if (campaignActive) {
+      document.querySelector("#campaign-ribbon").hidden = false;
+      document.querySelector("#campaign-ribbon-message").textContent = campaignReservationOpen
+        ? campaign.reservationMessage
+        : campaign.reservationsClosedMessage;
+      document.querySelector("#campaign-nav-link").hidden = false;
+      document.querySelector("#campaign-hero").hidden = false;
+      document.querySelector("#especial-navidad").hidden = false;
+      document.querySelector("#vivir-navidad").hidden = false;
+      document.querySelector("#christmas-category").hidden = false;
+      document.querySelector("#campaign-eyebrow").textContent = campaign.eyebrow;
+      document.querySelector("#campaign-title").textContent = campaign.title;
+      document.querySelector("#campaign-subtitle").textContent = campaign.subtitle;
+      document.title = campaign.seoTitle;
+      metaDescription.content = campaign.seoDescription;
+      openGraphTitle.content = campaign.seoTitle;
+      openGraphDescription.content = campaign.seoDescription;
+      const campaignCategory = document.querySelector("#christmas-category");
+      campaignCategory.value = campaign.category;
+      campaignCategory.textContent = campaign.category;
+      document.querySelector("#campaign-showcase-eyebrow").textContent = campaign.showcaseEyebrow;
+      document.querySelector("#campaign-showcase-title").textContent = campaign.showcaseTitle;
+      const heroImage = document.querySelector(".campaign-hero-photo img");
+      heroImage.src = campaign.heroImage;
+      heroImage.alt = campaign.heroImageAlt;
+      if (campaign.reservationDeadline) {
+        const deadline = new Date(`${campaign.reservationDeadline}T12:00:00`);
+        const formattedDeadline = new Intl.DateTimeFormat("es-AR", {
+          day: "numeric",
+          month: "long",
+          year: "numeric"
+        }).format(deadline);
+        const deadlineNote = document.querySelector("#campaign-deadline");
+        deadlineNote.textContent = `Reservas hasta el ${formattedDeadline}.`;
+        deadlineNote.hidden = false;
+      }
+    } else {
+      document.querySelector("#christmas-category").remove();
+      document.title = campaign?.defaultSeoTitle ?? "Pastelería artesanal en Río Cuarto | AMUI";
+      metaDescription.content = campaign?.defaultSeoDescription
+        ?? "Productos artesanales dulces y salados en Río Cuarto. Consultá disponibilidad y pedí por WhatsApp a AMUI.";
+      openGraphTitle.content = document.title;
+      openGraphDescription.content = metaDescription.content;
+    }
+
     const minimumOrderDate = new Date();
     minimumOrderDate.setDate(minimumOrderDate.getDate() + 4);
     orderDateInput.min = formatLocalDate(minimumOrderDate);
     document.querySelector("#order-date-hint").textContent =
       `Elegí una fecha a partir del ${new Intl.DateTimeFormat("es-AR", { weekday: "long", day: "numeric", month: "long" }).format(minimumOrderDate)} (con 4 días de anticipación).`;
 
+    function alignCampaignDescriptionRows(grid) {
+      if (!grid || grid.hidden || !grid.children.length) return;
+      const cards = [...grid.querySelectorAll(".campaign-product-card")];
+      cards.forEach((card) => card.querySelector(".product-info p")?.style.removeProperty("min-height"));
+      const columns = Math.max(1, getComputedStyle(grid).gridTemplateColumns.trim().split(/\s+/).length);
+      for (let start = 0; start < cards.length; start += columns) {
+        const descriptions = cards
+          .slice(start, start + columns)
+          .map((card) => card.querySelector(".product-info p"))
+          .filter(Boolean);
+        const rowHeight = Math.max(...descriptions.map((description) => description.getBoundingClientRect().height));
+        descriptions.forEach((description) => {
+          description.style.minHeight = `${rowHeight}px`;
+        });
+      }
+    }
+
     function renderProducts() {
+      window.clearInterval(catalogBombonPhotoTimer);
+      catalogBombonPhotoTimer = null;
       const searchTerm = searchInput.value.trim().toLocaleLowerCase("es-AR");
       const category = categoryFilter.value;
       const matchingProducts = products.filter((product) => {
-        const searchableText = `${product.name} ${product.description}`.toLocaleLowerCase("es-AR");
+        if (product.campaign && !campaignActive) return false;
+        const searchableText = `${product.name} ${product.description} ${product.cardDescription ?? ""}`.toLocaleLowerCase("es-AR");
         return (!searchTerm || searchableText.includes(searchTerm))
           && (!category || product.category === category);
       }).sort((first, second) => {
@@ -58,23 +171,43 @@ const products = window.AMUI_PRODUCTS;
       matchingProducts.forEach((product) => {
         const card = document.createElement("article");
         card.className = "product-card";
-        const photos = product.photos ?? [product.photo];
+        if (product.campaign) card.classList.add("campaign-product-card");
+        const photos = product.photos?.length ? product.photos : product.photo ? [product.photo] : [];
+        const photoPositions = product.photoPositions ?? photos.map(() => product.photoPosition ?? "center");
         let currentPhotoIndex = 0;
+        let carouselPosition = null;
         const carousel = document.createElement("div");
         carousel.className = "product-carousel";
         const detailButton = document.createElement("button");
         detailButton.className = "product-image";
         detailButton.type = "button";
         detailButton.setAttribute("aria-label", `Ver detalle de ${product.name}`);
-        const image = document.createElement("img");
-        image.src = photos[currentPhotoIndex];
-        image.alt = `Foto de ${product.name}`;
-        image.loading = "lazy";
-        detailButton.append(image);
+        const image = photos.length ? document.createElement("img") : null;
+        if (image) {
+          image.src = photos[currentPhotoIndex];
+          image.alt = product.photoAlts?.[currentPhotoIndex] ?? product.photoAlt ?? `Foto de ${product.name}`;
+          image.loading = "lazy";
+          image.style.setProperty("--image-position", photoPositions[currentPhotoIndex] ?? "center");
+          detailButton.append(image);
+        } else {
+          detailButton.classList.add("product-image-missing");
+          detailButton.textContent = "Fotografía próximamente";
+        }
+        const showPhoto = (index) => {
+          if (!image || !photos.length) return;
+          currentPhotoIndex = (index + photos.length) % photos.length;
+          transitionProductPhoto(
+            image,
+            photos[currentPhotoIndex],
+            product.photoAlts?.[currentPhotoIndex] ?? product.photoAlt ?? `Foto de ${product.name}`
+          );
+          image.style.setProperty("--image-position", photoPositions[currentPhotoIndex] ?? "center");
+          if (carouselPosition) carouselPosition.textContent = `${currentPhotoIndex + 1} / ${photos.length}`;
+        };
         detailButton.addEventListener("click", () => openProduct(product, currentPhotoIndex, getVariant()));
         carousel.append(detailButton);
 
-        if (photos.length > 1) {
+        if (photos.length > 1 && image) {
           const previousButton = document.createElement("button");
           previousButton.className = "carousel-control carousel-previous";
           previousButton.type = "button";
@@ -85,19 +218,13 @@ const products = window.AMUI_PRODUCTS;
           nextButton.type = "button";
           nextButton.setAttribute("aria-label", `Foto siguiente de ${product.name}`);
           nextButton.textContent = "›";
-          const position = document.createElement("span");
-          position.className = "carousel-position";
-          position.setAttribute("aria-live", "polite");
-
-          const showPhoto = (index) => {
-            currentPhotoIndex = (index + photos.length) % photos.length;
-            image.src = photos[currentPhotoIndex];
-            position.textContent = `${currentPhotoIndex + 1} / ${photos.length}`;
-          };
+          carouselPosition = document.createElement("span");
+          carouselPosition.className = "carousel-position";
+          carouselPosition.setAttribute("aria-live", "polite");
           previousButton.addEventListener("click", () => showPhoto(currentPhotoIndex - 1));
           nextButton.addEventListener("click", () => showPhoto(currentPhotoIndex + 1));
           showPhoto(currentPhotoIndex);
-          carousel.append(previousButton, nextButton, position);
+          carousel.append(previousButton, nextButton, carouselPosition);
         }
 
         const info = document.createElement("div");
@@ -122,10 +249,12 @@ const products = window.AMUI_PRODUCTS;
         const getVariant = () => variantSelect ? product.variants[Number(variantSelect.value)] : null;
         const renderDescription = () => {
           const variant = getVariant();
-          description.textContent = `${product.description} ${variant ? variant.presentation : product.presentation ?? ""}`.trim();
+          const presentation = variant?.presentation ?? (!variant ? product.presentation : "");
+          description.textContent = [product.cardDescription ?? product.description, presentation].filter(Boolean).join(" ");
           price.textContent = Number.isFinite(variant?.price ?? product.price)
             ? pesoFormat.format(variant?.price ?? product.price)
             : "Consultar precio";
+          if (Number.isInteger(variant?.photoIndex)) showPhoto(variant.photoIndex);
         };
         const meta = document.createElement("div");
         meta.className = "product-meta";
@@ -144,7 +273,8 @@ const products = window.AMUI_PRODUCTS;
         const addButton = document.createElement("button");
         addButton.className = "button product-add";
         addButton.type = "button";
-        addButton.textContent = "Agregar al carrito";
+        addButton.textContent = product.campaign && !campaignReservationOpen ? "Reservas cerradas" : "Agregar al carrito";
+        addButton.disabled = product.campaign && !campaignReservationOpen;
         addButton.addEventListener("click", () => {
           const variantIndex = variantSelect ? Number(variantSelect.value) : null;
           addToCart(product, variantIndex);
@@ -155,7 +285,121 @@ const products = window.AMUI_PRODUCTS;
         renderDescription();
         card.append(carousel, info);
         productGrid.append(card);
+        if (
+          product.id === 34
+          && photos.length > 1
+          && !window.matchMedia("(prefers-reduced-motion: reduce)").matches
+        ) {
+          catalogBombonPhotoTimer = window.setInterval(() => showPhoto(currentPhotoIndex + 1), 3000);
+        }
       });
+      alignCampaignDescriptionRows(productGrid);
+    }
+
+    function renderCampaignShowcase() {
+      window.clearInterval(showcaseBombonPhotoTimer);
+      showcaseBombonPhotoTimer = null;
+      if (!campaignActive) return;
+      const featuredProducts = campaign.featuredProductIds
+        .map((id) => products.find((product) => product.id === id))
+        .filter(Boolean);
+      campaignProductGrid.classList.toggle("campaign-product-grid-three", featuredProducts.length === 3);
+      campaignProductGrid.replaceChildren();
+      featuredProducts.forEach((product) => {
+        const card = document.createElement("article");
+        card.className = "product-card campaign-product-card";
+        const imageWrap = document.createElement("div");
+        imageWrap.className = "campaign-product-image";
+        const photo = product.photos?.[0] ?? product.photo;
+        let featuredImage = null;
+        if (photo) {
+          featuredImage = document.createElement("img");
+          featuredImage.src = photo;
+          featuredImage.alt = product.photoAlt ?? `Foto de ${product.name}`;
+          featuredImage.loading = "lazy";
+          imageWrap.append(featuredImage);
+        } else {
+          imageWrap.classList.add("product-image-missing");
+          imageWrap.textContent = "Fotografía próximamente";
+        }
+        const info = document.createElement("div");
+        info.className = "product-info";
+        const edition = document.createElement("span");
+        edition.className = "campaign-edition";
+        edition.textContent = "Edición navideña";
+        const title = document.createElement("h3");
+        title.textContent = product.name;
+        const description = document.createElement("p");
+        description.textContent = product.cardDescription ?? product.description;
+        const variantSelect = product.variants ? document.createElement("select") : null;
+        if (variantSelect) {
+          variantSelect.className = "field product-variant";
+          variantSelect.setAttribute("aria-label", `Elegir variedad o presentación para ${product.name}`);
+          product.variants.forEach((variant, index) => {
+            const option = document.createElement("option");
+            option.value = String(index);
+            option.textContent = variant.label;
+            variantSelect.append(option);
+          });
+        }
+        const variantSlot = document.createElement("div");
+        variantSlot.className = "campaign-variant-slot";
+        if (variantSelect) variantSlot.append(variantSelect);
+        const getVariant = () => variantSelect ? product.variants[Number(variantSelect.value)] : null;
+        const price = document.createElement("span");
+        price.className = "product-price";
+        const photos = product.photos?.length ? product.photos : product.photo ? [product.photo] : [];
+        let featuredPhotoIndex = 0;
+        const showFeaturedPhoto = (index) => {
+          if (!featuredImage || !photos.length) return;
+          featuredPhotoIndex = (index + photos.length) % photos.length;
+          transitionProductPhoto(
+            featuredImage,
+            photos[featuredPhotoIndex],
+            product.photoAlts?.[featuredPhotoIndex] ?? product.photoAlt ?? `Foto de ${product.name}`
+          );
+        };
+        const renderPrice = () => {
+          const variant = getVariant();
+          const amount = variant?.price ?? product.price;
+          price.textContent = Number.isFinite(amount) ? pesoFormat.format(amount) : "Consultar precio";
+          if (Number.isInteger(variant?.photoIndex)) showFeaturedPhoto(variant.photoIndex);
+        };
+        variantSelect?.addEventListener("change", renderPrice);
+        renderPrice();
+        const actions = document.createElement("div");
+        actions.className = "campaign-product-actions";
+        const detailButton = document.createElement("button");
+        detailButton.className = "button button-light";
+        detailButton.type = "button";
+        detailButton.textContent = "Ver detalles";
+        detailButton.addEventListener("click", () => {
+          const variant = getVariant();
+          const photoIndex = featuredPhotoIndex;
+          openProduct(product, photoIndex, variant);
+        });
+        const addButton = document.createElement("button");
+        addButton.className = "button product-add";
+        addButton.type = "button";
+        addButton.textContent = campaignReservationOpen ? "Agregar al pedido" : "Reservas cerradas";
+        addButton.disabled = !campaignReservationOpen;
+        addButton.addEventListener("click", () => {
+          const variantIndex = variantSelect ? Number(variantSelect.value) : null;
+          addToCart(product, variantIndex);
+        });
+        actions.append(detailButton, addButton);
+        info.append(edition, title, description, price, variantSlot, actions);
+        card.append(imageWrap, info);
+        campaignProductGrid.append(card);
+        if (
+          product.id === 34
+          && photos.length > 1
+          && !window.matchMedia("(prefers-reduced-motion: reduce)").matches
+        ) {
+          showcaseBombonPhotoTimer = window.setInterval(() => showFeaturedPhoto(featuredPhotoIndex + 1), 3000);
+        }
+      });
+      alignCampaignDescriptionRows(campaignProductGrid);
     }
 
     function addToCart(product, variantIndex = null) {
@@ -180,6 +424,7 @@ const products = window.AMUI_PRODUCTS;
       const cartEmpty = document.querySelector("#cart-empty");
       const cartDateField = document.querySelector("#cart-date-field");
       const whatsappButton = document.querySelector("#cart-whatsapp");
+      const cartTotal = document.querySelector("#cart-total");
       const items = [...cart.entries()];
       const quantity = items.reduce((total, [, item]) => total + item.quantity, 0);
       const selectedDate = orderDateInput.value;
@@ -193,6 +438,7 @@ const products = window.AMUI_PRODUCTS;
       cartEmpty.hidden = items.length > 0;
       cartDateField.hidden = items.length === 0;
       whatsappButton.hidden = items.length === 0;
+      cartTotal.hidden = items.length === 0;
       whatsappButton.setAttribute("aria-disabled", String(!dateIsValid));
       cartItems.replaceChildren();
 
@@ -240,10 +486,16 @@ const products = window.AMUI_PRODUCTS;
       });
 
       if (items.length) {
+        const hasUnpricedItems = items.some(([, item]) => !Number.isFinite(item.price));
+        const total = items.reduce((sum, [, item]) => sum + (Number.isFinite(item.price) ? item.price * item.quantity : 0), 0);
+        cartTotal.textContent = hasUnpricedItems
+          ? "Importe total a confirmar por WhatsApp"
+          : `Total: ${pesoFormat.format(total)}`;
         const lines = items.map(([, item]) => {
           const variant = item.variant ? ` (${item.variant.label})` : "";
           const price = Number.isFinite(item.price) ? ` — ${pesoFormat.format(item.price)} c/u` : " — precio a consultar";
-          return `• ${item.quantity} x ${item.product.name}${variant}${price}`;
+          const subtotal = Number.isFinite(item.price) ? ` · subtotal ${pesoFormat.format(item.price * item.quantity)}` : "";
+          return `• ${item.quantity} x ${item.product.name}${variant}${price}${subtotal}`;
         });
         if (dateIsValid) {
           const date = new Date(`${selectedDate}T12:00:00`);
@@ -253,7 +505,12 @@ const products = window.AMUI_PRODUCTS;
             month: "long",
             year: "numeric"
           }).format(date);
-          const message = `Hola AMUI, quería hacer este pedido:\n${lines.join("\n")}\n\nFecha solicitada: ${formattedDate}.`;
+          const observations = document.querySelector("#order-observations").value.trim();
+          const totalLine = hasUnpricedItems
+            ? "Importe total: a confirmar por AMUI."
+            : `Importe total: ${pesoFormat.format(total)}.`;
+          const notesLine = observations ? `\nObservaciones / retiro o entrega: ${observations}` : "";
+          const message = `Hola AMUI, quería hacer este pedido:\n${lines.join("\n")}\n\n${totalLine}\nFecha solicitada: ${formattedDate}.${notesLine}`;
           whatsappButton.href = `https://wa.me/5493585041181?text=${encodeURIComponent(message)}`;
         } else {
           whatsappButton.removeAttribute("href");
@@ -269,21 +526,44 @@ const products = window.AMUI_PRODUCTS;
       modalVariantIndex = variant ? product.variants.indexOf(variant) : null;
       const modalImage = document.querySelector("#modal-image");
       const imageContainer = modalImage.parentElement;
-      const photos = product.photos ?? [product.photo];
-      modalImage.src = photos[photoIndex] ?? photos[0];
-      modalImage.alt = `Foto de ${product.name}`;
-      imageContainer.hidden = false;
-      productModal.querySelector(".modal-content").classList.remove("no-image");
+      const photos = product.photos?.length ? product.photos : product.photo ? [product.photo] : [];
+      if (photos.length) {
+        modalImage.src = photos[photoIndex] ?? photos[0];
+        modalImage.alt = product.photoAlts?.[photoIndex] ?? product.photoAlt ?? `Foto de ${product.name}`;
+        imageContainer.hidden = false;
+        productModal.querySelector(".modal-content").classList.remove("no-image");
+      } else {
+        modalImage.removeAttribute("src");
+        modalImage.alt = "";
+        imageContainer.hidden = true;
+        productModal.querySelector(".modal-content").classList.add("no-image");
+      }
       document.querySelector("#modal-title").textContent = product.name;
-      document.querySelector("#modal-description").textContent = `${product.description} ${variant ? variant.presentation : product.presentation ?? ""}`.trim();
+      const presentation = variant?.presentation ?? (!variant ? product.presentation : "");
+      document.querySelector("#modal-description").textContent = [product.description, presentation].filter(Boolean).join(" ");
       const price = variant?.price ?? product.price;
       document.querySelector("#modal-price").textContent = Number.isFinite(price) ? pesoFormat.format(price) : "Precio a consultar";
+      const modalAddButton = document.querySelector("#modal-add");
+      modalAddButton.disabled = product.campaign && !campaignReservationOpen;
+      modalAddButton.textContent = product.campaign && !campaignReservationOpen ? "Reservas cerradas" : "Agregar al carrito";
       const modalTags = document.querySelector("#modal-tags");
       modalTags.replaceChildren();
       const categoryTag = document.createElement("span");
       categoryTag.className = "tag";
       categoryTag.textContent = product.category;
       modalTags.append(categoryTag);
+      if (variant) {
+        const variantTag = document.createElement("span");
+        variantTag.className = "tag";
+        variantTag.textContent = variant.label;
+        modalTags.append(variantTag);
+      }
+      if (product.campaign) {
+        const editionTag = document.createElement("span");
+        editionTag.className = "tag campaign-tag";
+        editionTag.textContent = "Edición navideña";
+        modalTags.append(editionTag);
+      }
       productModal.showModal();
     }
 
@@ -301,11 +581,18 @@ const products = window.AMUI_PRODUCTS;
       button.addEventListener("click", () => cartDialog.showModal());
     });
     orderDateInput.addEventListener("input", renderCart);
+    document.querySelector("#order-observations").addEventListener("input", renderCart);
     document.querySelector("#cart-whatsapp").addEventListener("click", (event) => {
       if (!orderDateInput.value || orderDateInput.value < orderDateInput.min) {
         event.preventDefault();
         orderDateInput.reportValidity();
       }
+    });
+    window.addEventListener("resize", () => {
+      window.requestAnimationFrame(() => {
+        alignCampaignDescriptionRows(productGrid);
+        alignCampaignDescriptionRows(campaignProductGrid);
+      });
     });
     document.querySelector("#cart-close").addEventListener("click", () => cartDialog.close());
     cartDialog.addEventListener("click", (event) => {
@@ -356,6 +643,17 @@ const products = window.AMUI_PRODUCTS;
       });
       showStory(0);
       restartStoryTimer();
+    }
+    if (campaignActive) {
+      const instagramPhotos = document.querySelector("#campaign-instagram-photos");
+      campaign.instagramPhotos.forEach((photo) => {
+        const image = document.createElement("img");
+        image.src = photo.src;
+        image.alt = photo.alt;
+        image.loading = "lazy";
+        instagramPhotos.append(image);
+      });
+      renderCampaignShowcase();
     }
     renderCart();
     renderProducts();

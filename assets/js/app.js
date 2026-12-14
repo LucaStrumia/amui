@@ -63,6 +63,12 @@ const products = window.AMUI_PRODUCTS;
       && campaignToday >= campaign.startsAt
       && campaignToday <= campaign.endsAt
     );
+    const showCampaignCategory = Boolean(
+      campaignActive && campaign.products.some((product) => product.showInCatalog !== false)
+    );
+    const campaignCategoryOption = document.querySelector("#christmas-category");
+    if (showCampaignCategory) campaignCategoryOption.hidden = false;
+    else campaignCategoryOption.remove();
     const campaignReservationOpen = Boolean(
       campaignActive
       && (!campaign.reservationDeadline || campaignToday <= campaign.reservationDeadline)
@@ -78,8 +84,6 @@ const products = window.AMUI_PRODUCTS;
       document.querySelector("#campaign-nav-link").hidden = false;
       document.querySelector("#campaign-hero").hidden = false;
       document.querySelector("#especial-navidad").hidden = false;
-      document.querySelector("#vivir-navidad").hidden = false;
-      document.querySelector("#christmas-category").hidden = false;
       document.querySelector("#campaign-eyebrow").textContent = campaign.eyebrow;
       document.querySelector("#campaign-title").textContent = campaign.title;
       document.querySelector("#campaign-subtitle").textContent = campaign.subtitle;
@@ -88,8 +92,10 @@ const products = window.AMUI_PRODUCTS;
       openGraphTitle.content = campaign.seoTitle;
       openGraphDescription.content = campaign.seoDescription;
       const campaignCategory = document.querySelector("#christmas-category");
-      campaignCategory.value = campaign.category;
-      campaignCategory.textContent = campaign.category;
+      if (campaignCategory) {
+        campaignCategory.value = campaign.category;
+        campaignCategory.textContent = campaign.category;
+      }
       document.querySelector("#campaign-showcase-eyebrow").textContent = campaign.showcaseEyebrow;
       document.querySelector("#campaign-showcase-title").textContent = campaign.showcaseTitle;
       const heroImage = document.querySelector(".campaign-hero-photo img");
@@ -107,7 +113,6 @@ const products = window.AMUI_PRODUCTS;
         deadlineNote.hidden = false;
       }
     } else {
-      document.querySelector("#christmas-category").remove();
       document.title = campaign?.defaultSeoTitle ?? "Pastelería artesanal en Río Cuarto | AMUI";
       metaDescription.content = campaign?.defaultSeoDescription
         ?? "Productos artesanales dulces y salados en Río Cuarto. Consultá disponibilidad y pedí por WhatsApp a AMUI.";
@@ -145,6 +150,7 @@ const products = window.AMUI_PRODUCTS;
       const category = categoryFilter.value;
       const matchingProducts = products.filter((product) => {
         if (product.campaign && !campaignActive) return false;
+        if (product.showInCatalog === false) return false;
         const searchableText = `${product.name} ${product.description} ${product.cardDescription ?? ""}`.toLocaleLowerCase("es-AR");
         return (!searchTerm || searchableText.includes(searchTerm))
           && (!category || product.category === category);
@@ -645,14 +651,6 @@ const products = window.AMUI_PRODUCTS;
       restartStoryTimer();
     }
     if (campaignActive) {
-      const instagramPhotos = document.querySelector("#campaign-instagram-photos");
-      campaign.instagramPhotos.forEach((photo) => {
-        const image = document.createElement("img");
-        image.src = photo.src;
-        image.alt = photo.alt;
-        image.loading = "lazy";
-        instagramPhotos.append(image);
-      });
       renderCampaignShowcase();
     }
     renderCart();

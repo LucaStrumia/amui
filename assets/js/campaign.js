@@ -18,14 +18,6 @@ window.AMUI_CAMPAIGN = {
   heroImage: "assets/images/products/navidad-caja-amui.jpeg",
   heroImageAlt: "Caja Navideña AMUI con pan dulce, Sidra 1888, bombones, arbolito de chocolate y productos para las fiestas",
   featuredProductIds: [33, 34, 36, 37],
-  instagramPhotos: [
-    { src: "assets/images/products/navidad-caja-amui.jpeg", alt: "Propuesta completa de la Caja Navideña AMUI" },
-    { src: "assets/images/products/navidad-bombones-y-arbolito.jpeg", alt: "Bombones artesanales y arbolito navideño de chocolate" },
-    { src: "assets/images/products/navidad-arbolito-chocolate.jpeg", alt: "Arbolito navideño de chocolate artesanal" },
-    { src: "assets/images/products/navidad-pan-dulce-entero.jpeg", alt: "Pan dulce artesanal AMUI" },
-    { src: "assets/images/products/navidad-pan-dulce-fetas.jpeg", alt: "Pan dulce artesanal AMUI en porciones" },
-    { src: "assets/images/products/navidad-bombones-artesanales.jpeg", alt: "Bombones artesanales de chocolate blanco y con leche" }
-  ],
   products: [
     {
       id: 33,
@@ -49,6 +41,7 @@ window.AMUI_CAMPAIGN = {
         "Arbolito de chocolate de la propuesta navideña AMUI",
         "Pan dulce artesanal de la propuesta navideña AMUI"
       ],
+      showInCatalog: false,
       campaign: true
     },
     {
@@ -74,6 +67,7 @@ window.AMUI_CAMPAIGN = {
         { label: "Caja de bombones y pinito", price: 13320, photoIndex: 1 },
         { label: "Arbolito navideño", price: 7840, photoIndex: 2 }
       ],
+      showInCatalog: false,
       campaign: true
     },
     {
@@ -100,6 +94,7 @@ window.AMUI_CAMPAIGN = {
         "Pan dulce artesanal AMUI presentado en porciones",
         "Detalle del interior del pan dulce artesanal AMUI"
       ],
+      showInCatalog: false,
       campaign: true
     },
     {
@@ -111,6 +106,7 @@ window.AMUI_CAMPAIGN = {
       cardDescription: "Dos budines artesanales para compartir en Navidad.",
       photo: "assets/images/products/navidad-dos-budines.jpeg",
       photoAlt: "Budín artesanal con chips de chocolate de AMUI",
+      showInCatalog: false,
       campaign: true
     }
   ]

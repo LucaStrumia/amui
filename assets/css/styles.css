@@ -259,11 +259,6 @@
     .campaign-product-actions { display: grid; grid-template-columns: 1fr; gap: 8px; margin-top: auto; }
     .campaign-product-actions .button { width: 100%; min-height: 42px; }
     .campaign-tag { background: #f3ead6; color: #705d2e; }
-    .campaign-instagram { text-align: center; }
-    .campaign-instagram .section-heading { text-align: left; }
-    .campaign-instagram-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px; margin-bottom: 24px; }
-    .campaign-instagram-grid img { width: 100%; aspect-ratio: 1; object-fit: cover; }
-    .campaign-instagram .button { margin-inline: auto; }
 
     @media (max-width: 860px) {
       .hero-grid { grid-template-columns: 1fr 1fr; gap: 32px; }
@@ -331,8 +326,6 @@
       .product-meta { align-items: flex-start; flex-direction: column; }
       .campaign-product-card .product-info p { min-height: 0; max-height: none; font-size: 11px; }
       .campaign-product-actions .button { padding-inline: 8px; font-size: 11px; }
-      .campaign-instagram-grid { gap: 8px; }
-      .campaign-instagram .section-heading { text-align: left; }
       .story { grid-template-columns: 1fr; gap: 28px; }
       .story-copy h2 { font-size: 48px; }
       .story-photo { min-height: 330px; }

@@ -499,9 +499,12 @@ const products = window.AMUI_PRODUCTS;
           : `Total: ${pesoFormat.format(total)}`;
         const lines = items.map(([, item]) => {
           const variant = item.variant ? ` (${item.variant.label})` : "";
-          const price = Number.isFinite(item.price) ? ` — ${pesoFormat.format(item.price)} c/u` : " — precio a consultar";
-          const subtotal = Number.isFinite(item.price) ? ` · subtotal ${pesoFormat.format(item.price * item.quantity)}` : "";
-          return `• ${item.quantity} x ${item.product.name}${variant}${price}${subtotal}`;
+          const price = Number.isFinite(item.price)
+            ? item.quantity > 1
+              ? ` — Importe total: ${pesoFormat.format(item.price * item.quantity)}`
+              : ` — ${pesoFormat.format(item.price)}`
+            : " — precio a consultar";
+          return `• ${item.quantity} x ${item.product.name}${variant}${price}`;
         });
         if (dateIsValid) {
           const date = new Date(`${selectedDate}T12:00:00`);
@@ -512,11 +515,14 @@ const products = window.AMUI_PRODUCTS;
             year: "numeric"
           }).format(date);
           const observations = document.querySelector("#order-observations").value.trim();
-          const totalLine = hasUnpricedItems
-            ? "Importe total: a confirmar por AMUI."
-            : `Importe total: ${pesoFormat.format(total)}.`;
+          const totalLine = quantity > 1
+            ? hasUnpricedItems
+              ? "Importe total: a confirmar por AMUI."
+              : `Importe total: ${pesoFormat.format(total)}.`
+            : "";
           const notesLine = observations ? `\nObservaciones / retiro o entrega: ${observations}` : "";
-          const message = `Hola AMUI, quería hacer este pedido:\n${lines.join("\n")}\n\n${totalLine}\nFecha solicitada: ${formattedDate}.${notesLine}`;
+          const totalSummary = totalLine ? `\n\n${totalLine}` : "";
+          const message = `Hola AMUI, quería hacer este pedido:\n${lines.join("\n")}${totalSummary}\nFecha solicitada: ${formattedDate}.${notesLine}`;
           whatsappButton.href = `https://wa.me/5493585041181?text=${encodeURIComponent(message)}`;
         } else {
           whatsappButton.removeAttribute("href");

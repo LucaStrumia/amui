@@ -23,7 +23,7 @@ window.AMUI_CAMPAIGN = {
       id: 33,
       name: "Caja Navideña AMUI",
       category: "Especial Navidad",
-      price: 49350,
+      price: 56580,
       description: "Una propuesta especial para regalar y compartir durante las fiestas. Incluye pan dulce artesanal, budín glaseado, bombones con frutas deshidratadas, arbolito de chocolate, garrapiñadas, turrón de maní y Sidra 1888.",
       cardDescription: "Una selección artesanal para regalar y compartir en las fiestas.",
       photos: [
@@ -63,9 +63,9 @@ window.AMUI_CAMPAIGN = {
         "Pinito de chocolate artesanal junto a bombones"
       ],
       variants: [
-        { label: "Caja de bombones", price: 8550, photoIndex: 0 },
-        { label: "Caja de bombones y pinito", price: 13320, photoIndex: 1 },
-        { label: "Arbolito navideño", price: 7840, photoIndex: 2 }
+        { label: "Caja de bombones", price: 9860, photoIndex: 0 },
+        { label: "Caja de bombones y pinito", price: 16940, photoIndex: 1 },
+        { label: "Arbolito navideño", price: 7870, photoIndex: 2 }
       ],
       showInCatalog: false,
       campaign: true
@@ -74,7 +74,7 @@ window.AMUI_CAMPAIGN = {
       id: 36,
       name: "Pan dulce artesanal",
       category: "Especial Navidad",
-      price: 14560,
+      price: 14950,
       description: "Pan dulce elaborado artesanalmente y con decoración especial para las fiestas. Tradición, calidad artesanal y calidez familiar para compartir.",
       cardDescription: "Pan dulce artesanal decorado para las fiestas, con tradición y calidez familiar.",
       photos: [
@@ -101,7 +101,7 @@ window.AMUI_CAMPAIGN = {
       id: 37,
       name: "2 budines artesanales",
       category: "Especial Navidad",
-      price: 14000,
+      price: 16000,
       description: "Dos budines artesanales para compartir durante las fiestas.",
       cardDescription: "Dos budines artesanales para compartir en Navidad.",
       photo: "assets/images/products/navidad-dos-budines.jpeg",

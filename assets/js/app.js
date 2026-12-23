@@ -63,10 +63,36 @@ const products = window.AMUI_PRODUCTS;
       && campaignToday >= campaign.startsAt
       && campaignToday <= campaign.endsAt
     );
+    if (campaignActive) {
+      const sparkColors = ["#fff7d1", "#ffe17a", "#ffd04a", "#ffba1f", "#fff0a6"];
+      document.querySelectorAll(".campaign-firework").forEach((firework, burstIndex) => {
+        const particles = document.createDocumentFragment();
+        const particleCount = 16;
+        for (let index = 0; index < particleCount; index += 1) {
+          const angle = (Math.PI * 2 * index / particleCount) + burstIndex * 0.19 + (index % 3) * 0.04;
+          const distance = 28 + (index % 4) * 6;
+          const x = Math.cos(angle) * distance;
+          const y = Math.sin(angle) * distance;
+          const particle = document.createElement("span");
+          particle.className = "campaign-firework-particle";
+          particle.style.setProperty("--spark-x", `${x.toFixed(1)}px`);
+          particle.style.setProperty("--spark-y", `${y.toFixed(1)}px`);
+          particle.style.setProperty("--spark-fall-x", `${(x + Math.sin(angle) * 9).toFixed(1)}px`);
+          particle.style.setProperty("--spark-fall-y", `${(y + 22 + (index % 4) * 5).toFixed(1)}px`);
+          particle.style.setProperty("--spark-size", `${[2, 3, 4, 3, 2, 5][index % 6]}px`);
+          particle.style.setProperty("--spark-tail", `${5 + (index % 3) * 3}px`);
+          particle.style.setProperty("--spark-angle", `${((angle * 180 / Math.PI) + 180).toFixed(1)}deg`);
+          particle.style.setProperty("--spark-color", sparkColors[(index + burstIndex) % sparkColors.length]);
+          particle.style.setProperty("--spark-delay", `${(index % 4) * 0.025}s`);
+          particles.append(particle);
+        }
+        firework.append(particles);
+      });
+    }
     const showCampaignCategory = Boolean(
       campaignActive && campaign.products.some((product) => product.showInCatalog !== false)
     );
-    const campaignCategoryOption = document.querySelector("#christmas-category");
+    const campaignCategoryOption = document.querySelector("#campaign-category");
     if (showCampaignCategory) campaignCategoryOption.hidden = false;
     else campaignCategoryOption.remove();
     const campaignReservationOpen = Boolean(
@@ -82,25 +108,17 @@ const products = window.AMUI_PRODUCTS;
         ? campaign.reservationMessage
         : campaign.reservationsClosedMessage;
       document.querySelector("#campaign-nav-link").hidden = false;
-      document.querySelector("#campaign-hero").hidden = false;
-      document.querySelector("#especial-navidad").hidden = false;
-      document.querySelector("#campaign-eyebrow").textContent = campaign.eyebrow;
-      document.querySelector("#campaign-title").textContent = campaign.title;
-      document.querySelector("#campaign-subtitle").textContent = campaign.subtitle;
+      document.querySelector("#especial-ano-nuevo").hidden = false;
       document.title = campaign.seoTitle;
       metaDescription.content = campaign.seoDescription;
       openGraphTitle.content = campaign.seoTitle;
       openGraphDescription.content = campaign.seoDescription;
-      const campaignCategory = document.querySelector("#christmas-category");
+      const campaignCategory = document.querySelector("#campaign-category");
       if (campaignCategory) {
         campaignCategory.value = campaign.category;
         campaignCategory.textContent = campaign.category;
       }
-      document.querySelector("#campaign-showcase-eyebrow").textContent = campaign.showcaseEyebrow;
       document.querySelector("#campaign-showcase-title").textContent = campaign.showcaseTitle;
-      const heroImage = document.querySelector(".campaign-hero-photo img");
-      heroImage.src = campaign.heroImage;
-      heroImage.alt = campaign.heroImageAlt;
       if (campaign.reservationDeadline) {
         const deadline = new Date(`${campaign.reservationDeadline}T12:00:00`);
         const formattedDeadline = new Intl.DateTimeFormat("es-AR", {
@@ -129,16 +147,22 @@ const products = window.AMUI_PRODUCTS;
     function alignCampaignDescriptionRows(grid) {
       if (!grid || grid.hidden || !grid.children.length) return;
       const cards = [...grid.querySelectorAll(".campaign-product-card")];
-      cards.forEach((card) => card.querySelector(".product-info p")?.style.removeProperty("min-height"));
+      cards.forEach((card) => {
+        card.querySelector(".product-info h3")?.style.removeProperty("min-height");
+        card.querySelector(".product-info p")?.style.removeProperty("min-height");
+      });
       const columns = Math.max(1, getComputedStyle(grid).gridTemplateColumns.trim().split(/\s+/).length);
       for (let start = 0; start < cards.length; start += columns) {
-        const descriptions = cards
-          .slice(start, start + columns)
-          .map((card) => card.querySelector(".product-info p"))
-          .filter(Boolean);
-        const rowHeight = Math.max(...descriptions.map((description) => description.getBoundingClientRect().height));
-        descriptions.forEach((description) => {
-          description.style.minHeight = `${rowHeight}px`;
+        const rowCards = cards.slice(start, start + columns);
+        ["h3", "p"].forEach((selector) => {
+          const elements = rowCards
+            .map((card) => card.querySelector(`.product-info ${selector}`))
+            .filter(Boolean);
+          if (!elements.length) return;
+          const rowHeight = Math.max(...elements.map((element) => element.getBoundingClientRect().height));
+          elements.forEach((element) => {
+            element.style.minHeight = `${rowHeight}px`;
+          });
         });
       }
     }
@@ -332,7 +356,7 @@ const products = window.AMUI_PRODUCTS;
         info.className = "product-info";
         const edition = document.createElement("span");
         edition.className = "campaign-edition";
-        edition.textContent = "Edición navideña";
+        edition.textContent = campaign.editionLabel;
         const title = document.createElement("h3");
         title.textContent = product.name;
         const description = document.createElement("p");
@@ -356,6 +380,7 @@ const products = window.AMUI_PRODUCTS;
         price.className = "product-price";
         const photos = product.photos?.length ? product.photos : product.photo ? [product.photo] : [];
         let featuredPhotoIndex = 0;
+        let carouselPosition = null;
         const showFeaturedPhoto = (index) => {
           if (!featuredImage || !photos.length) return;
           featuredPhotoIndex = (index + photos.length) % photos.length;
@@ -364,7 +389,27 @@ const products = window.AMUI_PRODUCTS;
             photos[featuredPhotoIndex],
             product.photoAlts?.[featuredPhotoIndex] ?? product.photoAlt ?? `Foto de ${product.name}`
           );
+          if (carouselPosition) carouselPosition.textContent = `${featuredPhotoIndex + 1} / ${photos.length}`;
         };
+        if (featuredImage && photos.length > 1) {
+          const previousButton = document.createElement("button");
+          previousButton.className = "carousel-control carousel-previous";
+          previousButton.type = "button";
+          previousButton.setAttribute("aria-label", `Foto anterior de ${product.name}`);
+          previousButton.textContent = "‹";
+          const nextButton = document.createElement("button");
+          nextButton.className = "carousel-control carousel-next";
+          nextButton.type = "button";
+          nextButton.setAttribute("aria-label", `Foto siguiente de ${product.name}`);
+          nextButton.textContent = "›";
+          carouselPosition = document.createElement("span");
+          carouselPosition.className = "carousel-position";
+          carouselPosition.setAttribute("aria-live", "polite");
+          previousButton.addEventListener("click", () => showFeaturedPhoto(featuredPhotoIndex - 1));
+          nextButton.addEventListener("click", () => showFeaturedPhoto(featuredPhotoIndex + 1));
+          imageWrap.append(previousButton, nextButton, carouselPosition);
+          showFeaturedPhoto(0);
+        }
         const renderPrice = () => {
           const variant = getVariant();
           const amount = variant?.price ?? product.price;
@@ -573,7 +618,7 @@ const products = window.AMUI_PRODUCTS;
       if (product.campaign) {
         const editionTag = document.createElement("span");
         editionTag.className = "tag campaign-tag";
-        editionTag.textContent = "Edición navideña";
+        editionTag.textContent = campaign.editionLabel;
         modalTags.append(editionTag);
       }
       productModal.showModal();

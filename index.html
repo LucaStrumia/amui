@@ -247,13 +247,21 @@
       <div class="cart-items" id="cart-items"></div>
       <p class="cart-total" id="cart-total" hidden></p>
       <div class="cart-date-field" id="cart-date-field">
-        <label for="order-date">¿Para qué día necesitás tu pedido?</label>
-        <input class="field" id="order-date" type="date" required aria-describedby="order-date-hint">
-        <p id="order-date-hint"></p>
+        <div id="standard-order-date-field">
+          <label for="order-date">Fecha para los productos del catálogo habitual</label>
+          <input class="field" id="order-date" type="date" required aria-describedby="order-date-hint">
+          <p id="order-date-hint"></p>
+        </div>
+        <div id="campaign-order-date-field" hidden>
+          <label for="campaign-order-date">Fecha para las promociones de Año Nuevo</label>
+          <input class="field" id="campaign-order-date" type="date" required aria-describedby="campaign-order-date-hint">
+          <p id="campaign-order-date-hint"></p>
+        </div>
         <label for="order-observations">Observaciones o modalidad de retiro/entrega</label>
         <textarea class="field order-observations" id="order-observations" rows="3" placeholder="Dejanos cualquier detalle para coordinar tu pedido."></textarea>
       </div>
-      <a class="button button-red cart-whatsapp" id="cart-whatsapp" href="" target="_blank" rel="noopener noreferrer" hidden>Enviar pedido por WhatsApp</a>
+      <a class="button button-red cart-whatsapp" id="cart-whatsapp-standard" href="" target="_blank" rel="noopener noreferrer" hidden>Enviar pedido habitual por WhatsApp</a>
+      <a class="button button-red cart-whatsapp" id="cart-whatsapp-campaign" href="" target="_blank" rel="noopener noreferrer" hidden>Enviar pedido de Año Nuevo por WhatsApp</a>
     </div>
   </dialog>
 
